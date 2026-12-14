@@ -1,0 +1,125 @@
+{
+  "train": {
+    "n": 11685,
+    "events": 380
+  },
+  "validation": {
+    "n": 5546,
+    "events": 218,
+    "metrics": {
+      "recency": {
+        "hits": 26,
+        "average_precision": 0.048
+      },
+      "logistic": {
+        "hits": 26,
+        "average_precision": 0.04802
+      },
+      "boosting": {
+        "hits": 23,
+        "average_precision": 0.04745
+      }
+    }
+  },
+  "test": {
+    "n": 7604,
+    "events": 252,
+    "metrics": {
+      "recency": {
+        "hits": 49,
+        "average_precision": 0.0537
+      },
+      "logistic": {
+        "hits": 51,
+        "average_precision": 0.0545
+      },
+      "boosting": {
+        "hits": 45,
+        "average_precision": 0.04984
+      }
+    },
+    "selected": "logistic"
+  },
+  "extra_hits_interval": [
+    -4.0,
+    7.0
+  ],
+  "overlap": {
+    "neither": {
+      "n": 6757,
+      "events": 198
+    },
+    "recency_only": {
+      "n": 87,
+      "events": 3
+    },
+    "model_only": {
+      "n": 87,
+      "events": 5
+    },
+    "both": {
+      "n": 673,
+      "events": 46
+    }
+  },
+  "modules": [
+    {
+      "module": "AAA",
+      "n": 317,
+      "picked": 8,
+      "median_days": 13.0,
+      "proportional": 32
+    },
+    {
+      "module": "BBB",
+      "n": 1691,
+      "picked": 241,
+      "median_days": 6.0,
+      "proportional": 169
+    },
+    {
+      "module": "CCC",
+      "n": 1279,
+      "picked": 71,
+      "median_days": 9.0,
+      "proportional": 128
+    },
+    {
+      "module": "DDD",
+      "n": 1204,
+      "picked": 57,
+      "median_days": 12.0,
+      "proportional": 120
+    },
+    {
+      "module": "EEE",
+      "n": 786,
+      "picked": 51,
+      "median_days": 11.0,
+      "proportional": 79
+    },
+    {
+      "module": "FFF",
+      "n": 1615,
+      "picked": 66,
+      "median_days": 14.0,
+      "proportional": 161
+    },
+    {
+      "module": "GGG",
+      "n": 712,
+      "picked": 266,
+      "median_days": 4.0,
+      "proportional": 71
+    }
+  ],
+  "proportional_hits": 68,
+  "flow": {
+    "registrations": 32593,
+    "unknown_start": 45,
+    "late_start": 18,
+    "left_by_cutoff": 5002,
+    "other_eligible_records": 2693,
+    "people": 24835
+  }
+}

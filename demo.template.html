@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Student support on a fixed budget · Anjali Suman</title>
+<style>
+:root {
+  --paper: #f7fafb; --ink: #142c3a; --muted: #495e69; --rule: #b7c9ce;
+  --sea: #006962; --mist: #dce9e9; --hatch: #b6cbce; --focus: #a43906;
+  --display: Georgia, "Charter", "Liberation Serif", serif;
+  font: 105%/1.5 "Avenir Next", "Segoe UI", "DejaVu Sans", sans-serif;
+  color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body { width: min(91%, 65rem); margin: 0 auto; padding: 1.15rem 0 2rem }
+p, figure, h1, h2, h3 { margin: 0 }
+a { color: var(--sea); text-underline-offset: .2em }
+a:hover { text-decoration-thickness: .16em }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px }
+header, .pair { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline }
+header { border-bottom: 2px solid var(--ink); padding-bottom: .8rem; flex-wrap: wrap }
+h1 { font: 400 clamp(2.2rem, 5vw, 4rem)/1.07 var(--display); letter-spacing: -.04em; margin: .5em 0 .24em }
+.lead { max-width: 74ch; color: var(--muted); font-size: 1.05rem }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4% }
+.controls { grid-template-columns: 1.1fr 1fr 1fr; margin: 1.5rem 0 0; padding: 1rem 1.4rem; background: var(--ink); color: var(--paper) }
+label, h3 { font-weight: 600; font-size: 1rem }
+input, select { cursor: pointer; font: inherit; width: 100%; margin: 0 }
+.controls :focus-visible { outline-color: var(--paper) }
+select { padding: .46rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 3px; margin-top: .4rem }
+select:hover { background: var(--mist) }
+input { accent-color: var(--mist); height: 1.6rem; display: block }
+#share { font-weight: 700; font-size: 1.2rem }
+.ticks { font-size: .82rem }
+#difference { margin: 1.2rem 0; font: 400 clamp(1.3rem, 2.4vw, 1.75rem)/1.3 var(--display) }
+#difference strong { color: var(--sea) }
+figure { border-top: 1px solid var(--ink); padding-top: .9rem; break-inside: avoid }
+h2 { font: 400 1.45rem/1.25 var(--display) }
+figcaption p, .counts, .notes, footer { color: var(--muted); font-size: .9rem }
+figcaption p { margin-top: .2rem }
+.row { margin-top: 1.1rem }
+.rate { color: var(--sea); font-size: 1.12rem }
+.bar {
+  margin: .3rem 0; height: 1.35rem; background: repeating-linear-gradient(
+    -45deg, var(--mist) 0 4px, var(--hatch) 4px 6px);
+}
+.bar span { display: block; height: 100%; background: var(--sea) }
+.counts span:first-child { color: var(--sea); font-weight: 600 }
+.counts span:last-child { text-align: right }
+.notes { border-top: 1px solid var(--rule); margin-top: 1.6rem; padding: 1.2rem 0 }
+.notes strong { color: var(--ink) }
+footer { margin-top: 1.2rem; border-top: 1px solid var(--rule); padding-top: 1rem }
+@media (max-width: 49rem) {
+  .grid { grid-template-columns: 1fr; gap: 1.25rem }
+  .controls { grid-template-columns: 1fr; padding: 1rem; gap: .8rem }
+  .notes { gap: .75rem }
+  h3, .counts, .rate { font-size: .92rem }
+}
+@media (prefers-reduced-motion: no-preference) {
+  select { transition: background-color .3s }
+  .bar span { animation: enter .4s ease-out; transform-origin: left }
+  @keyframes enter { from { transform: scaleX(0) } }
+}
+@media (forced-colors: active) {
+  .bar { outline: 1px solid CanvasText }
+  .bar span { background: CanvasText; forced-color-adjust: none }
+}
+@media print {
+  :root { font-size: 10pt; print-color-adjust: exact }
+  body { width: 100% }
+  input, .ticks { display: none }
+}
+</style>
+</head>
+<body>
+<header><strong>Anjali Suman</strong><a href="https://github.com/AnjaliML/student-support-triage">View code on GitHub</a></header>
+<main>
+  <h1>Student support on a fixed budget</h1>
+  <p class="lead">If a team could offer support to only a fraction of learners, how many of those who later withdrew would be on its list? Compare two ways to fill the same number of places.</p>
+  <noscript><p>Enable JavaScript to explore the aggregate results stored on this page.</p></noscript>
+  <div id="explorer" hidden>
+    <div class="controls grid">
+      <div>
+        <div class="pair"><label for="budget">Share of learners</label><span id="share"></span></div>
+        <input type="range" id="budget" min="1" max="30" step="1" value="10">
+        <div class="pair ticks" aria-hidden="true"><span>1%</span><span id="places"></span><span>30%</span></div>
+      </div>
+      <div>
+        <label for="model">Prediction model</label>
+        <select id="model">
+          <option value="logistic">Logistic regression</option>
+          <option value="boosting">Gradient boosted trees</option>
+        </select>
+      </div>
+      <div>
+        <label for="allocation">How to share places</label>
+        <select id="allocation">
+          <option value="hits">One list for all modules</option>
+          <option value="proportional_hits">By module size</option>
+        </select>
+      </div>
+    </div>
+    <p id="difference" role="status" aria-atomic="true"></p>
+    <div class="grid">
+      <figure id="coverage">
+        <figcaption>
+          <h2>Who would the list miss?</h2>
+          <p>Of the <strong id="events"></strong> learners who withdrew, what share made the list?</p>
+        </figcaption>
+      </figure>
+      <figure id="composition">
+        <figcaption>
+          <h2>Who would be on the list?</h2>
+          <p>Of the <strong id="capacity"></strong> learners on the list, what share withdrew?</p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+  <p style="margin-top:1.4rem"><strong>Try changing the allocation.</strong> One list ranks everyone together. Sharing places by module size gives each module roughly the same fraction of places per learner, then ranks learners within each module. This second comparison arose after inspecting the test results and needs checking on a new cohort.</p>
+  <div class="notes grid">
+    <p><strong>2014J test cohort.</strong> Each learner contributes their first eligible module registration. Both approaches use study platform activity from days 0–27 after the module starts. At the end of day 27, the models rank learners by the estimated likelihood of withdrawing from that module during days 28–55 inclusive.</p>
+    <p><strong>The recency rule</strong> puts learners with no recorded activity first, then those with the longest gap since their last activity. <span id="winner"></span></p>
+  </div>
+  <p><strong>This is a retrospective comparison.</strong> No one was contacted. These counts cannot tell us who needed support or whether an offer would have changed anyone’s decision.</p>
+</main>
+<footer>
+  Aggregate results derived from the <a href="https://doi.org/10.24432/C5KK69">Open University Learning Analytics Dataset</a>,
+  Kuzilek, Hlosta &amp; Zdrahal (2015), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+</footer>
+<template id="row">
+  <div class="row">
+    <div class="pair"><h3></h3><strong class="rate"></strong></div>
+    <div class="bar" aria-hidden="true"><span></span></div>
+    <div class="pair counts"><span></span><span></span></div>
+  </div>
+</template>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const { n, events, selected, rows } = JSON.parse(byId("data").textContent);
+const count = value => value.toLocaleString("en-GB");
+const names = { logistic: "Logistic regression", boosting: "Gradient boosted trees", recency: "Recency rule" };
+const allocation = byId("allocation");
+const budget = byId("budget"), model = byId("model");
+model.value = selected;
+byId("winner").textContent = `The default model (${names[selected].toLowerCase()}) was chosen on validation data. The two fitted models were compared on one pooled list at 10% capacity. Ties favoured logistic regression.`;
+byId("events").textContent = count(events);
+
+function makeRow(figure) {
+  const row = byId("row").content.firstElementChild.cloneNode(true);
+  byId(figure).append(row);
+  return ({method, hits, k}) => {
+    const coverage = figure === "coverage";
+    const base = coverage ? events : k;
+    const rate = 100 * hits / base;
+    row.querySelector("h3").textContent = names[method];
+    row.querySelector(".rate").textContent = rate.toFixed(1) + "%";
+    row.querySelector(".bar span").style.width = rate + "%";
+    row.querySelector(".counts span").textContent = count(hits) + (coverage ? " on the list" : " withdrew");
+    row.querySelector(".counts span:last-child").textContent = count(base - hits) + (coverage ? " missed" : " did not withdraw");
+  };
+}
+const coverage = [makeRow("coverage"), makeRow("coverage")];
+const composition = [makeRow("composition"), makeRow("composition")];
+
+function update() {
+  const pct = Number(budget.value);
+  const [candidate, rule] = [model.value, "recency"].map(key =>
+    {
+      const row = rows.find(item => item.method === key && item.pct === pct);
+      return { ...row, hits: row[allocation.value] };
+    });
+  const { k, hits } = candidate;
+  const places = `${count(k)} of ${count(n)} learners`;
+  budget.setAttribute("aria-valuetext", `${pct}%, ${places}`);
+  byId("share").textContent = pct + "%";
+  byId("places").textContent = places;
+  byId("capacity").textContent = count(k);
+  const delta = hits - rule.hits;
+  const change = document.createElement("strong");
+  change.textContent = delta === 0 ? "no difference" : count(Math.abs(delta)) + (delta > 0 ? " more" : " fewer");
+  const summary = `With ${count(k)} places, ${names[model.value].toLowerCase()} would include ${count(hits)} of the ${count(events)} learners who withdrew. `;
+  byId("difference").replaceChildren(summary, delta === 0 ? "There is " : "That is ", change,
+    delta === 0 ? " in coverage compared with the recency rule." : " than the recency rule.");
+  [candidate, rule].forEach((row, i) => { coverage[i](row); composition[i](row); });
+}
+allocation.addEventListener("change", update);
+budget.addEventListener("input", update);
+model.addEventListener("change", update);
+update();
+byId("explorer").hidden = false;
+</script>
+</body>
+</html>

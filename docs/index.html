@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Student support on a fixed budget · Anjali Suman</title>
+<style>
+:root {
+  --paper: #f7fafb; --ink: #142c3a; --muted: #495e69; --rule: #b7c9ce;
+  --sea: #006962; --mist: #dce9e9; --hatch: #b6cbce; --focus: #a43906;
+  --display: Georgia, "Charter", "Liberation Serif", serif;
+  font: 105%/1.5 "Avenir Next", "Segoe UI", "DejaVu Sans", sans-serif;
+  color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body { width: min(91%, 65rem); margin: 0 auto; padding: 1.15rem 0 2rem }
+p, figure, h1, h2, h3 { margin: 0 }
+a { color: var(--sea); text-underline-offset: .2em }
+a:hover { text-decoration-thickness: .16em }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px }
+header, .pair { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline }
+header { border-bottom: 2px solid var(--ink); padding-bottom: .8rem; flex-wrap: wrap }
+h1 { font: 400 clamp(2.2rem, 5vw, 4rem)/1.07 var(--display); letter-spacing: -.04em; margin: .5em 0 .24em }
+.lead { max-width: 74ch; color: var(--muted); font-size: 1.05rem }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4% }
+.controls { grid-template-columns: 1.1fr 1fr 1fr; margin: 1.5rem 0 0; padding: 1rem 1.4rem; background: var(--ink); color: var(--paper) }
+label, h3 { font-weight: 600; font-size: 1rem }
+input, select { cursor: pointer; font: inherit; width: 100%; margin: 0 }
+.controls :focus-visible { outline-color: var(--paper) }
+select { padding: .46rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 3px; margin-top: .4rem }
+select:hover { background: var(--mist) }
+input { accent-color: var(--mist); height: 1.6rem; display: block }
+#share { font-weight: 700; font-size: 1.2rem }
+.ticks { font-size: .82rem }
+#difference { margin: 1.2rem 0; font: 400 clamp(1.3rem, 2.4vw, 1.75rem)/1.3 var(--display) }
+#difference strong { color: var(--sea) }
+figure { border-top: 1px solid var(--ink); padding-top: .9rem; break-inside: avoid }
+h2 { font: 400 1.45rem/1.25 var(--display) }
+figcaption p, .counts, .notes, footer { color: var(--muted); font-size: .9rem }
+figcaption p { margin-top: .2rem }
+.row { margin-top: 1.1rem }
+.rate { color: var(--sea); font-size: 1.12rem }
+.bar {
+  margin: .3rem 0; height: 1.35rem; background: repeating-linear-gradient(
+    -45deg, var(--mist) 0 4px, var(--hatch) 4px 6px);
+}
+.bar span { display: block; height: 100%; background: var(--sea) }
+.counts span:first-child { color: var(--sea); font-weight: 600 }
+.counts span:last-child { text-align: right }
+.notes { border-top: 1px solid var(--rule); margin-top: 1.6rem; padding: 1.2rem 0 }
+.notes strong { color: var(--ink) }
+footer { margin-top: 1.2rem; border-top: 1px solid var(--rule); padding-top: 1rem }
+@media (max-width: 49rem) {
+  .grid { grid-template-columns: 1fr; gap: 1.25rem }
+  .controls { grid-template-columns: 1fr; padding: 1rem; gap: .8rem }
+  .notes { gap: .75rem }
+  h3, .counts, .rate { font-size: .92rem }
+}
+@media (prefers-reduced-motion: no-preference) {
+  select { transition: background-color .3s }
+  .bar span { animation: enter .4s ease-out; transform-origin: left }
+  @keyframes enter { from { transform: scaleX(0) } }
+}
+@media (forced-colors: active) {
+  .bar { outline: 1px solid CanvasText }
+  .bar span { background: CanvasText; forced-color-adjust: none }
+}
+@media print {
+  :root { font-size: 10pt; print-color-adjust: exact }
+  body { width: 100% }
+  input, .ticks { display: none }
+}
+</style>
+</head>
+<body>
+<header><strong>Anjali Suman</strong><a href="https://github.com/AnjaliML/student-support-triage">View code on GitHub</a></header>
+<main>
+  <h1>Student support on a fixed budget</h1>
+  <p class="lead">If a team could offer support to only a fraction of learners, how many of those who later withdrew would be on its list? Compare two ways to fill the same number of places.</p>
+  <noscript><p>Enable JavaScript to explore the aggregate results stored on this page.</p></noscript>
+  <div id="explorer" hidden>
+    <div class="controls grid">
+      <div>
+        <div class="pair"><label for="budget">Share of learners</label><span id="share"></span></div>
+        <input type="range" id="budget" min="1" max="30" step="1" value="10">
+        <div class="pair ticks" aria-hidden="true"><span>1%</span><span id="places"></span><span>30%</span></div>
+      </div>
+      <div>
+        <label for="model">Prediction model</label>
+        <select id="model">
+          <option value="logistic">Logistic regression</option>
+          <option value="boosting">Gradient boosted trees</option>
+        </select>
+      </div>
+      <div>
+        <label for="allocation">How to share places</label>
+        <select id="allocation">
+          <option value="hits">One list for all modules</option>
+          <option value="proportional_hits">By module size</option>
+        </select>
+      </div>
+    </div>
+    <p id="difference" role="status" aria-atomic="true"></p>
+    <div class="grid">
+      <figure id="coverage">
+        <figcaption>
+          <h2>Who would the list miss?</h2>
+          <p>Of the <strong id="events"></strong> learners who withdrew, what share made the list?</p>
+        </figcaption>
+      </figure>
+      <figure id="composition">
+        <figcaption>
+          <h2>Who would be on the list?</h2>
+          <p>Of the <strong id="capacity"></strong> learners on the list, what share withdrew?</p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+  <p style="margin-top:1.4rem"><strong>Try changing the allocation.</strong> One list ranks everyone together. Sharing places by module size gives each module roughly the same fraction of places per learner, then ranks learners within each module. This second comparison arose after inspecting the test results and needs checking on a new cohort.</p>
+  <div class="notes grid">
+    <p><strong>2014J test cohort.</strong> Each learner contributes their first eligible module registration. Both approaches use study platform activity from days 0–27 after the module starts. At the end of day 27, the models rank learners by the estimated likelihood of withdrawing from that module during days 28–55 inclusive.</p>
+    <p><strong>The recency rule</strong> puts learners with no recorded activity first, then those with the longest gap since their last activity. <span id="winner"></span></p>
+  </div>
+  <p><strong>This is a retrospective comparison.</strong> No one was contacted. These counts cannot tell us who needed support or whether an offer would have changed anyone’s decision.</p>
+</main>
+<footer>
+  Aggregate results derived from the <a href="https://doi.org/10.24432/C5KK69">Open University Learning Analytics Dataset</a>,
+  Kuzilek, Hlosta &amp; Zdrahal (2015), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+</footer>
+<template id="row">
+  <div class="row">
+    <div class="pair"><h3></h3><strong class="rate"></strong></div>
+    <div class="bar" aria-hidden="true"><span></span></div>
+    <div class="pair counts"><span></span><span></span></div>
+  </div>
+</template>
+<script type="application/json" id="data">{"n":7604,"events":252,"rows":[{"method":"recency","pct":1,"k":76,"hits":4,"proportional_hits":3},{"method":"recency","pct":2,"k":152,"hits":9,"proportional_hits":9},{"method":"recency","pct":3,"k":228,"hits":14,"proportional_hits":17},{"method":"recency","pct":4,"k":304,"hits":17,"proportional_hits":24},{"method":"recency","pct":5,"k":380,"hits":21,"proportional_hits":31},{"method":"recency","pct":6,"k":456,"hits":29,"proportional_hits":41},{"method":"recency","pct":7,"k":532,"hits":35,"proportional_hits":49},{"method":"recency","pct":8,"k":608,"hits":44,"proportional_hits":55},{"method":"recency","pct":9,"k":684,"hits":47,"proportional_hits":64},{"method":"recency","pct":10,"k":760,"hits":49,"proportional_hits":66},{"method":"recency","pct":11,"k":836,"hits":55,"proportional_hits":70},{"method":"recency","pct":12,"k":912,"hits":62,"proportional_hits":76},{"method":"recency","pct":13,"k":988,"hits":62,"proportional_hits":79},{"method":"recency","pct":14,"k":1064,"hits":72,"proportional_hits":82},{"method":"recency","pct":15,"k":1140,"hits":78,"proportional_hits":89},{"method":"recency","pct":16,"k":1216,"hits":85,"proportional_hits":94},{"method":"recency","pct":17,"k":1292,"hits":88,"proportional_hits":98},{"method":"recency","pct":18,"k":1368,"hits":94,"proportional_hits":101},{"method":"recency","pct":19,"k":1444,"hits":98,"proportional_hits":103},{"method":"recency","pct":20,"k":1520,"hits":104,"proportional_hits":106},{"method":"recency","pct":21,"k":1596,"hits":105,"proportional_hits":112},{"method":"recency","pct":22,"k":1672,"hits":111,"proportional_hits":116},{"method":"recency","pct":23,"k":1748,"hits":120,"proportional_hits":117},{"method":"recency","pct":24,"k":1824,"hits":125,"proportional_hits":119},{"method":"recency","pct":25,"k":1901,"hits":127,"proportional_hits":124},{"method":"recency","pct":26,"k":1977,"hits":127,"proportional_hits":127},{"method":"recency","pct":27,"k":2053,"hits":127,"proportional_hits":128},{"method":"recency","pct":28,"k":2129,"hits":129,"proportional_hits":131},{"method":"recency","pct":29,"k":2205,"hits":130,"proportional_hits":132},{"method":"recency","pct":30,"k":2281,"hits":134,"proportional_hits":134},{"method":"logistic","pct":1,"k":76,"hits":4,"proportional_hits":3},{"method":"logistic","pct":2,"k":152,"hits":9,"proportional_hits":9},{"method":"logistic","pct":3,"k":228,"hits":14,"proportional_hits":17},{"method":"logistic","pct":4,"k":304,"hits":16,"proportional_hits":25},{"method":"logistic","pct":5,"k":380,"hits":21,"proportional_hits":33},{"method":"logistic","pct":6,"k":456,"hits":28,"proportional_hits":39},{"method":"logistic","pct":7,"k":532,"hits":39,"proportional_hits":45},{"method":"logistic","pct":8,"k":608,"hits":42,"proportional_hits":55},{"method":"logistic","pct":9,"k":684,"hits":47,"proportional_hits":61},{"method":"logistic","pct":10,"k":760,"hits":51,"proportional_hits":68},{"method":"logistic","pct":11,"k":836,"hits":54,"proportional_hits":72},{"method":"logistic","pct":12,"k":912,"hits":58,"proportional_hits":75},{"method":"logistic","pct":13,"k":988,"hits":67,"proportional_hits":80},{"method":"logistic","pct":14,"k":1064,"hits":72,"proportional_hits":82},{"method":"logistic","pct":15,"k":1140,"hits":82,"proportional_hits":86},{"method":"logistic","pct":16,"k":1216,"hits":87,"proportional_hits":95},{"method":"logistic","pct":17,"k":1292,"hits":91,"proportional_hits":97},{"method":"logistic","pct":18,"k":1368,"hits":96,"proportional_hits":99},{"method":"logistic","pct":19,"k":1444,"hits":100,"proportional_hits":100},{"method":"logistic","pct":20,"k":1520,"hits":106,"proportional_hits":105},{"method":"logistic","pct":21,"k":1596,"hits":106,"proportional_hits":107},{"method":"logistic","pct":22,"k":1672,"hits":107,"proportional_hits":111},{"method":"logistic","pct":23,"k":1748,"hits":108,"proportional_hits":112},{"method":"logistic","pct":24,"k":1824,"hits":111,"proportional_hits":115},{"method":"logistic","pct":25,"k":1901,"hits":114,"proportional_hits":121},{"method":"logistic","pct":26,"k":1977,"hits":119,"proportional_hits":124},{"method":"logistic","pct":27,"k":2053,"hits":122,"proportional_hits":127},{"method":"logistic","pct":28,"k":2129,"hits":125,"proportional_hits":130},{"method":"logistic","pct":29,"k":2205,"hits":126,"proportional_hits":132},{"method":"logistic","pct":30,"k":2281,"hits":130,"proportional_hits":135},{"method":"boosting","pct":1,"k":76,"hits":4,"proportional_hits":3},{"method":"boosting","pct":2,"k":152,"hits":7,"proportional_hits":7},{"method":"boosting","pct":3,"k":228,"hits":12,"proportional_hits":13},{"method":"boosting","pct":4,"k":304,"hits":17,"proportional_hits":19},{"method":"boosting","pct":5,"k":380,"hits":20,"proportional_hits":25},{"method":"boosting","pct":6,"k":456,"hits":29,"proportional_hits":28},{"method":"boosting","pct":7,"k":532,"hits":36,"proportional_hits":36},{"method":"boosting","pct":8,"k":608,"hits":37,"proportional_hits":39},{"method":"boosting","pct":9,"k":684,"hits":38,"proportional_hits":45},{"method":"boosting","pct":10,"k":760,"hits":45,"proportional_hits":53},{"method":"boosting","pct":11,"k":836,"hits":46,"proportional_hits":55},{"method":"boosting","pct":12,"k":912,"hits":54,"proportional_hits":61},{"method":"boosting","pct":13,"k":988,"hits":59,"proportional_hits":64},{"method":"boosting","pct":14,"k":1064,"hits":63,"proportional_hits":69},{"method":"boosting","pct":15,"k":1140,"hits":69,"proportional_hits":70},{"method":"boosting","pct":16,"k":1216,"hits":73,"proportional_hits":74},{"method":"boosting","pct":17,"k":1292,"hits":77,"proportional_hits":77},{"method":"boosting","pct":18,"k":1368,"hits":79,"proportional_hits":83},{"method":"boosting","pct":19,"k":1444,"hits":82,"proportional_hits":87},{"method":"boosting","pct":20,"k":1520,"hits":84,"proportional_hits":92},{"method":"boosting","pct":21,"k":1596,"hits":87,"proportional_hits":94},{"method":"boosting","pct":22,"k":1672,"hits":90,"proportional_hits":97},{"method":"boosting","pct":23,"k":1748,"hits":93,"proportional_hits":101},{"method":"boosting","pct":24,"k":1824,"hits":95,"proportional_hits":104},{"method":"boosting","pct":25,"k":1901,"hits":102,"proportional_hits":111},{"method":"boosting","pct":26,"k":1977,"hits":106,"proportional_hits":115},{"method":"boosting","pct":27,"k":2053,"hits":107,"proportional_hits":117},{"method":"boosting","pct":28,"k":2129,"hits":110,"proportional_hits":119},{"method":"boosting","pct":29,"k":2205,"hits":113,"proportional_hits":120},{"method":"boosting","pct":30,"k":2281,"hits":116,"proportional_hits":123}],"metrics":{"recency":{"hits":49,"average_precision":0.0537},"logistic":{"hits":51,"average_precision":0.0545},"boosting":{"hits":45,"average_precision":0.04984}},"selected":"logistic"}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const { n, events, selected, rows } = JSON.parse(byId("data").textContent);
+const count = value => value.toLocaleString("en-GB");
+const names = { logistic: "Logistic regression", boosting: "Gradient boosted trees", recency: "Recency rule" };
+const allocation = byId("allocation");
+const budget = byId("budget"), model = byId("model");
+model.value = selected;
+byId("winner").textContent = `The default model (${names[selected].toLowerCase()}) was chosen on validation data. The two fitted models were compared on one pooled list at 10% capacity. Ties favoured logistic regression.`;
+byId("events").textContent = count(events);
+
+function makeRow(figure) {
+  const row = byId("row").content.firstElementChild.cloneNode(true);
+  byId(figure).append(row);
+  return ({method, hits, k}) => {
+    const coverage = figure === "coverage";
+    const base = coverage ? events : k;
+    const rate = 100 * hits / base;
+    row.querySelector("h3").textContent = names[method];
+    row.querySelector(".rate").textContent = rate.toFixed(1) + "%";
+    row.querySelector(".bar span").style.width = rate + "%";
+    row.querySelector(".counts span").textContent = count(hits) + (coverage ? " on the list" : " withdrew");
+    row.querySelector(".counts span:last-child").textContent = count(base - hits) + (coverage ? " missed" : " did not withdraw");
+  };
+}
+const coverage = [makeRow("coverage"), makeRow("coverage")];
+const composition = [makeRow("composition"), makeRow("composition")];
+
+function update() {
+  const pct = Number(budget.value);
+  const [candidate, rule] = [model.value, "recency"].map(key =>
+    {
+      const row = rows.find(item => item.method === key && item.pct === pct);
+      return { ...row, hits: row[allocation.value] };
+    });
+  const { k, hits } = candidate;
+  const places = `${count(k)} of ${count(n)} learners`;
+  budget.setAttribute("aria-valuetext", `${pct}%, ${places}`);
+  byId("share").textContent = pct + "%";
+  byId("places").textContent = places;
+  byId("capacity").textContent = count(k);
+  const delta = hits - rule.hits;
+  const change = document.createElement("strong");
+  change.textContent = delta === 0 ? "no difference" : count(Math.abs(delta)) + (delta > 0 ? " more" : " fewer");
+  const summary = `With ${count(k)} places, ${names[model.value].toLowerCase()} would include ${count(hits)} of the ${count(events)} learners who withdrew. `;
+  byId("difference").replaceChildren(summary, delta === 0 ? "There is " : "That is ", change,
+    delta === 0 ? " in coverage compared with the recency rule." : " than the recency rule.");
+  [candidate, rule].forEach((row, i) => { coverage[i](row); composition[i](row); });
+}
+allocation.addEventListener("change", update);
+budget.addEventListener("input", update);
+model.addEventListener("change", update);
+update();
+byId("explorer").hidden = false;
+</script>
+</body>
+</html>

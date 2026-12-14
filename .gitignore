@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.cache/
+*.zip
+*.parquet
+*.duckdb*
+*.csv
+!results/*.csv
+.DS_Store
