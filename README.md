@@ -47,7 +47,20 @@ python -m unittest discover -s tests -v
 python figure.py
 ```
 
-The analysis builds [the capacity table](results/capacity.csv), [summary](results/summary.json) and [interactive page](docs/index.html). The optional figure step uses a full TeX Live installation if LaTeX and dvipng are available, otherwise Matplotlib's bundled fonts. The notebook runs with a Python 3.12 Jupyter kernel in the same environment. [Methods and data notes](METHODS.md) document the cohort, prediction window, tests and limits.
+The analysis builds [the capacity table](results/capacity.csv), [summary](results/summary.json) and [interactive page](docs/index.html). The optional figure step uses a full TeX Live installation if LaTeX and dvipng are available, otherwise Matplotlib's bundled fonts.
+
+### Run the notebook
+
+The saved notebook is readable on GitHub. To run it locally, keep the same virtual environment active and start JupyterLab from the repository root.
+
+```sh
+python -m pip install jupyterlab ipykernel
+python -m jupyterlab walkthrough.ipynb
+```
+
+Choose the Python 3 kernel from this environment and run all cells in order. The first code cell uses `.cache/oulad.zip` if present. For an offline run, place the UCI archive there first. The notebook recalculates the results in memory. Use `python study.py` to rebuild the files.
+
+[Methods and data notes](METHODS.md) document the cohort, prediction window, tests and limits.
 
 ## Source and attribution
 
