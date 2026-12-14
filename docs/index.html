@@ -5,48 +5,116 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Student support on a fixed budget · Anjali Suman</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1627" media="(prefers-color-scheme: dark)">
+<script>
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const key = "theme";
+  const colours = { light: "#f7f5ef", dark: "#0e1627" };
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+
+  function savedTheme() {
+    try {
+      const value = localStorage.getItem(key);
+      if (value === "light" || value === "dark") return value;
+    } catch {
+      // Theme selection still works for this page when storage is blocked.
+    }
+    return "system";
+  }
+
+  function applyTheme(theme) {
+    if (theme === "system") delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    for (const meta of metas) {
+      const systemTheme = meta.media.includes("dark") ? "dark" : "light";
+      meta.content = colours[theme === "system" ? systemTheme : theme];
+    }
+  }
+
+  applyTheme(savedTheme());
+  document.addEventListener("DOMContentLoaded", () => {
+    const selector = document.getElementById("theme");
+    selector.value = root.dataset.theme || "system";
+    document.getElementById("theme-control").hidden = false;
+    selector.addEventListener("change", () => {
+      const theme = selector.value;
+      applyTheme(theme);
+      try {
+        if (theme === "system") localStorage.removeItem(key);
+        else localStorage.setItem(key, theme);
+      } catch {
+        // The choice is already applied to this page.
+      }
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === key || event.key === null) {
+        selector.value = savedTheme();
+        applyTheme(selector.value);
+      }
+    });
+  });
+})();
+</script>
 <style>
 :root {
-  --paper: #f7fafb; --ink: #142c3a; --muted: #495e69; --rule: #b7c9ce;
-  --sea: #006962; --mist: #dce9e9; --hatch: #b6cbce; --focus: #a43906;
+  color-scheme: light;
+  --paper: #f7f5ef; --panel: #fffdf8; --ink: #14213d; --muted: #59657a; --rule: #d9dfeb;
+  --accent: #2457d6; --track: #e9ecf2; --hatch: #d3dbee; --focus: #a43906;
   --display: Georgia, "Charter", "Liberation Serif", serif;
   font: 105%/1.5 "Avenir Next", "Segoe UI", "DejaVu Sans", sans-serif;
   color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums;
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1627; --panel: #151f34; --ink: #edf2f7; --muted: #b7c1d2; --rule: #30405d;
+  --accent: #8ab4ff; --track: #243250; --hatch: #364764; --focus: #ffbd88;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e1627; --panel: #151f34; --ink: #edf2f7; --muted: #b7c1d2; --rule: #30405d;
+    --accent: #8ab4ff; --track: #243250; --hatch: #364764; --focus: #ffbd88;
+  }
+}
 * { box-sizing: border-box }
 body { width: min(91%, 65rem); margin: 0 auto; padding: 1.15rem 0 2rem }
 p, figure, h1, h2, h3 { margin: 0 }
-a { color: var(--sea); text-underline-offset: .2em }
+a { color: var(--accent); text-underline-offset: .2em }
 a:hover { text-decoration-thickness: .16em }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px }
 header, .pair { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline }
 header { border-bottom: 2px solid var(--ink); padding-bottom: .8rem; flex-wrap: wrap }
+header nav, #theme-control:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem }
+#theme-control select { width: auto; margin: 0 }
 h1 { font: 400 clamp(2.2rem, 5vw, 4rem)/1.07 var(--display); letter-spacing: -.04em; margin: .5em 0 .24em }
 .lead { max-width: 74ch; color: var(--muted); font-size: 1.05rem }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4% }
-.controls { grid-template-columns: 1.1fr 1fr 1fr; margin: 1.5rem 0 0; padding: 1rem 1.4rem; background: var(--ink); color: var(--paper) }
+.controls { grid-template-columns: 1.1fr 1fr 1fr; margin: 1.5rem 0 0; padding: 1rem 1.4rem; background: var(--panel); color: var(--ink); border: 1px solid var(--rule) }
 label, h3 { font-weight: 600; font-size: 1rem }
 input, select { cursor: pointer; font: inherit; width: 100%; margin: 0 }
-.controls :focus-visible { outline-color: var(--paper) }
-select { padding: .46rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 3px; margin-top: .4rem }
-select:hover { background: var(--mist) }
-input { accent-color: var(--mist); height: 1.6rem; display: block }
+select { padding: .46rem; color: var(--ink); background: var(--paper); border: 1px solid var(--muted); border-radius: 3px; margin-top: .4rem }
+select:hover { background: var(--track) }
+input { accent-color: var(--accent); height: 1.6rem; display: block }
 #share { font-weight: 700; font-size: 1.2rem }
 .ticks { font-size: .82rem }
 #difference { margin: 1.2rem 0; font: 400 clamp(1.3rem, 2.4vw, 1.75rem)/1.3 var(--display) }
-#difference strong { color: var(--sea) }
+#difference strong { color: var(--accent) }
 figure { border-top: 1px solid var(--ink); padding-top: .9rem; break-inside: avoid }
 h2 { font: 400 1.45rem/1.25 var(--display) }
 figcaption p, .counts, .notes, footer { color: var(--muted); font-size: .9rem }
 figcaption p { margin-top: .2rem }
 .row { margin-top: 1.1rem }
-.rate { color: var(--sea); font-size: 1.12rem }
+.rate { color: var(--accent); font-size: 1.12rem }
 .bar {
   margin: .3rem 0; height: 1.35rem; background: repeating-linear-gradient(
-    -45deg, var(--mist) 0 4px, var(--hatch) 4px 6px);
+    -45deg, var(--track) 0 4px, var(--hatch) 4px 6px);
 }
-.bar span { display: block; height: 100%; background: var(--sea) }
-.counts span:first-child { color: var(--sea); font-weight: 600 }
+.bar span { display: block; height: 100%; background: var(--accent) }
+.counts span:first-child { color: var(--accent); font-weight: 600 }
 .counts span:last-child { text-align: right }
 .notes { border-top: 1px solid var(--rule); margin-top: 1.6rem; padding: 1.2rem 0 }
 .notes strong { color: var(--ink) }
@@ -69,12 +137,26 @@ footer { margin-top: 1.2rem; border-top: 1px solid var(--rule); padding-top: 1re
 @media print {
   :root { font-size: 10pt; print-color-adjust: exact }
   body { width: 100% }
-  input, .ticks { display: none }
+  input, .ticks, #theme-control:not([hidden]) { display: none }
 }
 </style>
 </head>
 <body>
-<header><strong>Anjali Suman</strong><a href="https://github.com/AnjaliML/student-support-triage">View code on GitHub</a></header>
+<header>
+  <strong>Anjali Suman</strong>
+  <nav aria-label="Site">
+    <a href="https://anjaliml.github.io/">Home</a>
+    <a href="https://github.com/AnjaliML/student-support-triage">View code on GitHub</a>
+    <div id="theme-control" hidden>
+      <label for="theme">Theme</label>
+      <select id="theme">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
+  </nav>
+</header>
 <main>
   <h1>Student support on a fixed budget</h1>
   <p class="lead">If a team could offer support to only a fraction of learners, how many of those who later withdrew would be on its list? Compare two ways to fill the same number of places.</p>
