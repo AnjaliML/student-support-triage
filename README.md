@@ -4,9 +4,9 @@ Suppose a team has time for 760 check-ins across seven modules. Should it start 
 
 On a later intake of 7,604 learners, logistic regression put **51 of the 252 people who withdrew** on the list. The simple rule found **49**. The two lists shared 673 names. Where the remaining places went proved more interesting than the choice of algorithm.
 
-[Explore the results offline](docs/index.html) · [Read the worked notebook](walkthrough.ipynb) · [Inspect the SQL](cohort.sql) · [Check the counts](results/summary.json)
+[Explore the live demo](https://anjaliml.github.io/student-support-triage/) · [Read the worked notebook](walkthrough.ipynb) · [Inspect the SQL](cohort.sql) · [Check the counts](results/summary.json)
 
-Download the HTML file and open it in a browser. Try the 10% budget first. Keep the model fixed and switch from one list to sharing places by module size. The page works offline and contains only aggregate results.
+Try the 10% budget first. Keep the model fixed and switch from one list to sharing places by module size. For offline use, download [the HTML file](docs/index.html) and open it in a browser. It contains only aggregate results.
 
 ![One pooled list assigns 266 places to GGG, compared with 71 when places follow module size. Logistic regression covers 51 and 68 later withdrawals respectively.](docs/allocation.png)
 
